@@ -1,0 +1,1083 @@
+{
+  "info": {
+    "name": "WorkOrder",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "01 ورود و ذخیره توکن admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/token/",
+            "description": "ورود و ذخیره توکن admin؛ پاسخ مورد انتظار HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"demo_admin\",\n  \"password\": \"Demo-local-123!\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.environment.set(\"admin_token\", pm.response.json().access);",
+                  "pm.environment.set(\"refresh_token\", pm.response.json().refresh);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 ورود و ذخیره توکن production",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/token/",
+            "description": "ورود و ذخیره توکن production؛ پاسخ مورد انتظار HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"demo_production\",\n  \"password\": \"Demo-local-123!\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.environment.set(\"production_token\", pm.response.json().access);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 ورود و ذخیره توکن quality",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/token/",
+            "description": "ورود و ذخیره توکن quality؛ پاسخ مورد انتظار HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"demo_quality\",\n  \"password\": \"Demo-local-123!\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.environment.set(\"quality_token\", pm.response.json().access);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 تمدید توکن مدیر",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/token/refresh/",
+            "description": "تمدید توکن مدیر؛ پاسخ مورد انتظار HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.environment.set(\"admin_token\", pm.response.json().access);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Work Orders",
+      "item": [
+        {
+          "name": "05 ایجاد سفارش مستقل",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/work-orders/",
+            "description": "ایجاد سفارش مستقل؛ پاسخ مورد انتظار HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"ایجاد سفارش مستقل\",\n  \"description\": \"نمونه آزمایشی\",\n  \"workshop\": {{workshop_id}},\n  \"parents\": []\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"work_order_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 جایگزینی کامل سفارش",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/work-orders/{{work_order_id}}/",
+            "description": "جایگزینی کامل سفارش؛ پاسخ مورد انتظار HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"برش\",\n  \"description\": \"نمونه آزمایشی\",\n  \"workshop\": {{workshop_id}},\n  \"parents\": []\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 ویرایش عنوان",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/work-orders/{{work_order_id}}/",
+            "description": "ویرایش عنوان؛ پاسخ مورد انتظار HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Assembly\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 فهرست صفحه اول با جستجو و فیلتر",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/work-orders/?page=1&search=Assembly&workshop={{workshop_id}}&status=READY_FOR_PRODUCTION_APPROVAL",
+            "description": "فهرست صفحه اول با جستجو و فیلتر؛ پاسخ مورد انتظار HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dependencies",
+      "item": [
+        {
+          "name": "09 ایجاد والد",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/work-orders/",
+            "description": "ایجاد والد؛ پاسخ مورد انتظار HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"ایجاد والد\",\n  \"description\": \"نمونه آزمایشی\",\n  \"workshop\": {{workshop_id}},\n  \"parents\": []\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"parent_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 ایجاد فرزند منتظر",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/work-orders/",
+            "description": "ایجاد فرزند منتظر؛ پاسخ مورد انتظار HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"ایجاد فرزند منتظر\",\n  \"description\": \"نمونه آزمایشی\",\n  \"workshop\": {{workshop_id}},\n  \"parents\": [\n    {{parent_id}}\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"child_id\", pm.response.json().id);",
+                  "pm.execution.setNextRequest(\"11 رد تولید فرزند قبل از تکمیل والد\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "22 ایجاد والد اول",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/work-orders/",
+            "description": "ایجاد والد اول؛ پاسخ مورد انتظار HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"ایجاد والد اول\",\n  \"description\": \"نمونه آزمایشی\",\n  \"workshop\": {{workshop_id}},\n  \"parents\": []\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"first_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "23 ایجاد سفارش وابسته به اول",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/work-orders/",
+            "description": "ایجاد سفارش وابسته به اول؛ پاسخ مورد انتظار HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"ایجاد سفارش وابسته به اول\",\n  \"description\": \"نمونه آزمایشی\",\n  \"workshop\": {{workshop_id}},\n  \"parents\": [\n    {{first_id}}\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"second_id\", pm.response.json().id);",
+                  "pm.execution.setNextRequest(\"24 رد حلقه بین اول و دوم\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "25 ایجاد فرزند با دو والد",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/work-orders/",
+            "description": "ایجاد فرزند با دو والد؛ پاسخ مورد انتظار HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"ایجاد فرزند با دو والد\",\n  \"description\": \"نمونه آزمایشی\",\n  \"workshop\": {{workshop_id}},\n  \"parents\": [\n    {{first_id}},\n    {{second_id}}\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"multi_id\", pm.response.json().id);",
+                  "pm.execution.setNextRequest(\"26 رد تولید تا تکمیل هر دو والد\");"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Production Approval",
+      "item": [
+        {
+          "name": "11 رد تولید فرزند قبل از تکمیل والد",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{production_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/work-orders/{{child_id}}/production/",
+            "description": "رد تولید فرزند قبل از تکمیل والد؛ پاسخ مورد انتظار HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12 تأیید تولید والد",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{production_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/work-orders/{{parent_id}}/production/",
+            "description": "تأیید تولید والد؛ پاسخ مورد انتظار HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.execution.setNextRequest(\"13 تکمیل والد و آزاد شدن فرزند\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14 تأیید تولید فرزند",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{production_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/work-orders/{{child_id}}/production/",
+            "description": "تأیید تولید فرزند؛ پاسخ مورد انتظار HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.execution.setNextRequest(\"15 تکمیل فرزند\");"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Quality Control Approval",
+      "item": [
+        {
+          "name": "13 تکمیل والد و آزاد شدن فرزند",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{quality_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/work-orders/{{parent_id}}/quality/",
+            "description": "تکمیل والد و آزاد شدن فرزند؛ پاسخ مورد انتظار HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.execution.setNextRequest(\"14 تأیید تولید فرزند\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15 تکمیل فرزند",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{quality_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/work-orders/{{child_id}}/quality/",
+            "description": "تکمیل فرزند؛ پاسخ مورد انتظار HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "History",
+      "item": [
+        {
+          "name": "16 مشاهده جزئیات فرزند تکمیل‌شده",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/work-orders/{{child_id}}/",
+            "description": "مشاهده جزئیات فرزند تکمیل‌شده؛ پاسخ مورد انتظار HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "17 نمایش دو تأیید به ترتیب ثبت",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/work-orders/{{child_id}}/history/",
+            "description": "نمایش دو تأیید به ترتیب ثبت؛ پاسخ مورد انتظار HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Error Scenarios",
+      "item": [
+        {
+          "name": "18 رد تأیید تکراری",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{quality_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/work-orders/{{child_id}}/quality/",
+            "description": "رد تأیید تکراری؛ پاسخ مورد انتظار HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "19 ثبت تولید سفارش مستقل توسط مدیر",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/work-orders/{{work_order_id}}/production/",
+            "description": "ثبت تولید سفارش مستقل توسط مدیر؛ پاسخ مورد انتظار HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "20 رد تأیید دوم توسط همان مدیر",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/work-orders/{{work_order_id}}/quality/",
+            "description": "رد تأیید دوم توسط همان مدیر؛ پاسخ مورد انتظار HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "21 رد تغییر بعد از تأیید",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/work-orders/{{work_order_id}}/",
+            "description": "رد تغییر بعد از تأیید؛ پاسخ مورد انتظار HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"تغییر\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.execution.setNextRequest(\"22 ایجاد والد اول\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "24 رد حلقه بین اول و دوم",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/work-orders/{{first_id}}/",
+            "description": "رد حلقه بین اول و دوم؛ پاسخ مورد انتظار HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parents\": [\n    {{second_id}}\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.execution.setNextRequest(\"25 ایجاد فرزند با دو والد\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "26 رد تولید تا تکمیل هر دو والد",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{production_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/work-orders/{{multi_id}}/production/",
+            "description": "رد تولید تا تکمیل هر دو والد؛ پاسخ مورد انتظار HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "27 رد کنترل کیفیت پیش از تولید",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{quality_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/work-orders/{{first_id}}/quality/",
+            "description": "رد کنترل کیفیت پیش از تولید؛ پاسخ مورد انتظار HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "28 رد تولید با نقش کنترل کیفیت",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{quality_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/work-orders/{{first_id}}/production/",
+            "description": "رد تولید با نقش کنترل کیفیت؛ پاسخ مورد انتظار HTTP 403.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "29 رد درخواست بدون توکن",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/work-orders/",
+            "description": "رد درخواست بدون توکن؛ پاسخ مورد انتظار HTTP 401."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
